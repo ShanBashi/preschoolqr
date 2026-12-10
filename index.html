@@ -27,6 +27,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chips button{padding:8px 12px}
 .dv{font-size:1rem;margin:1em 0 .2em;color:var(--mute)}
+
+[hidden]{display:none!important}
+.scanbody{background:#cfeaff}
+.bg{position:fixed;inset:0;z-index:-1}.bg svg{width:100%;height:100%;display:block}
+.sc{--ink:#1f2a37;--mute:#5b6472;--line:#e3e8ef;max-width:480px;margin:4vh auto 190px;padding:22px 20px;border-radius:22px;background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 12px 32px rgba(30,60,100,.2);text-align:center;font-family:ui-rounded,'Nunito','Segoe UI',system-ui,sans-serif}
+.sc .row{text-align:left}.sc .row span{text-align:right}
+.rn{font-size:2.6rem;margin:.1em 0 .3em;letter-spacing:.03em}
+.logo{display:block;width:88px;height:88px;object-fit:contain;margin:0 auto 6px;border-radius:16px;background:#fff}
+.sn{font-size:1.25rem;margin:.2em 0 .6em}
+.call{display:block;margin-top:18px;padding:14px;border-radius:14px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;font-size:1.05rem}
+.call:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#ft{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:.82rem;color:var(--mute)}#ft:empty{display:none}#ft a{color:var(--mute)}
+.lg{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.lg .logo{margin:0}
 </style></head><body><main id="app"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -39,26 +52,41 @@ const CLS={Toddlers:'T',Nursery:'N',LKG:'L',UKG:'U'},DIVS=['A','B','C','D'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(3,'0'),mk=(c,d,n)=>CLS[c]+'_'+d+'-'+pad(n);
 const CODE=/^[TNLU]_[A-D]-\d{3,}$/;
-let cfg,db,auth;
+let cfg,db,auth,SCH={},LOGO='';
 
 /* ---------- Public scan page ---------- */
+const kid=(x,y,k,sk,sh,h)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-14" y="30" width="9" height="34" rx="4" fill="#3b4a6b"/><rect x="5" y="30" width="9" height="34" rx="4" fill="#3b4a6b"/><path d="M-18 12 L-34 -8" stroke="${sk}" stroke-width="8" stroke-linecap="round"/><path d="M18 12 L34 -8" stroke="${sk}" stroke-width="8" stroke-linecap="round"/><rect x="-20" y="0" width="40" height="44" rx="16" fill="${sh}"/><circle cx="0" cy="-20" r="22" fill="${sk}"/><path d="M-22 -20 A22 22 0 0 1 22 -20 Q8 -33 0 -28 Q-8 -33 -22 -20Z" fill="${h}"/><circle cx="-8" cy="-18" r="2.6" fill="#222"/><circle cx="8" cy="-18" r="2.6" fill="#222"/><path d="M-8 -9 Q0 -1 8 -9" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="-14" cy="-10" r="4" fill="#ff9aa2" opacity=".6"/><circle cx="14" cy="-10" r="4" fill="#ff9aa2" opacity=".6"/></g>`;
+const balloon=(x,y,c)=>`<g><path d="M${x} ${y+26} Q${x-6} ${y+70} ${x+2} ${y+110}" stroke="#6b7280" stroke-width="1.5" fill="none"/><ellipse cx="${x}" cy="${y}" rx="16" ry="21" fill="${c}"/><ellipse cx="${x-5}" cy="${y-7}" rx="4" ry="6" fill="#fff" opacity=".5"/></g>`;
+const BG=()=>`<div class="bg" aria-hidden="true"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs><rect width="800" height="600" fill="url(#sk)"/><circle cx="640" cy="110" r="62" fill="#ffd84d" opacity=".25"/><circle cx="640" cy="110" r="46" fill="#ffd84d"/><g fill="#fff"><ellipse cx="150" cy="120" rx="60" ry="22"/><ellipse cx="190" cy="104" rx="40" ry="20"/><ellipse cx="520" cy="190" rx="54" ry="18"/><ellipse cx="555" cy="176" rx="34" ry="16"/><ellipse cx="60" cy="260" rx="46" ry="16"/></g><path d="M0 470 Q200 400 400 460 T800 440 V600 H0Z" fill="#9be08a"/><path d="M0 520 Q250 470 500 520 T800 505 V600 H0Z" fill="#6cc35a"/>${balloon(318,395,'#ff6b6b')}${balloon(455,380,'#4dabf7')}${balloon(520,405,'#ffd43b')}${kid(120,505,.9,'#d99a6c','#69db7c','#1b1b1b')}${kid(285,500,1,'#f5c9a0','#ff6b6b','#7a4a21')}${kid(365,512,.85,'#b9784a','#ffd43b','#1b1b1b')}${kid(445,500,1,'#f2b98f','#4dabf7','#c0392b')}${kid(520,512,.85,'#d99a6c','#b197fc','#3a2a1a')}${kid(690,505,.9,'#f5c9a0','#ff922b','#3a2a1a')}</svg></div>`;
 async function scan(pid,code){
-  $('#app').innerHTML=`<div class=card><p class=sm>My details</p><h1>${esc(code)}</h1><div id=f class=msg>Loading…</div></div>`;
+  document.body.classList.add('scanbody');
+  $('#app').innerHTML=`${BG()}<div class="sc"><div id="hd"></div><p class="sm">Student details</p><h1 class="rn">${esc(code)}</h1><div id="f" class="msg">Loading…</div><div id="ct"></div><div id="ft"></div></div>`;
+  const api=`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(pid)}/databases/(default)/documents/`;
+  fetch(api+'settings/school').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+    const S=(j&&j.fields)||{},g=k=>(S[k]&&S[k].stringValue)||'';
+    const lg=g('logo');
+    $('#hd').innerHTML=(/^data:image\//.test(lg)?`<img class="logo" alt="" src="${esc(lg)}">`:'')+(g('name')?`<h2 class="sn">${esc(g('name'))}</h2>`:'');
+    const ph=g('phone').replace(/[^\d+]/g,'');
+    $('#ct').innerHTML=ph?`<a class="call" href="tel:${esc(ph)}">Call school</a>`:'';
+    const mp=g('maps'),ad=g('address');
+    if(/^https?:\/\//i.test(mp))$('#ft').innerHTML=`<a href="${esc(mp)}" target="_blank" rel="noopener">${esc(ad||'Find the school on Google Maps')}</a>`;
+    else if(ad)$('#ft').textContent=ad;
+  });
   try{
-    const r=await fetch(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(pid)}/databases/(default)/documents/records/${encodeURIComponent(code)}`);
+    const r=await fetch(api+'records/'+encodeURIComponent(code));
     if(r.status==404){$('#f').textContent='No details added yet.';return}
     if(!r.ok)throw 0;
     const d=(await r.json()).fields||{},f=(d.fields&&d.fields.mapValue.fields)||{};
     let k=(d.order&&d.order.arrayValue.values||[]).map(v=>v.stringValue).filter(x=>x in f);
     Object.keys(f).forEach(x=>{if(!k.includes(x))k.push(x)});
     $('#f').className='';
-    $('#f').innerHTML=k.length?k.map(x=>`<div class=row><b>${esc(x)}</b><span>${esc(f[x].stringValue||'')}</span></div>`).join(''):'<p class=msg>No details added yet.</p>';
+    $('#f').innerHTML=k.length?k.map(x=>`<div class="row"><b>${esc(x)}</b><span>${esc(f[x].stringValue||'')}</span></div>`).join(''):'<p class="msg">No details added yet.</p>';
   }catch(e){$('#f').textContent='Could not load details. Check your connection and scan again.'}
 }
 
 /* ---------- QR image ---------- */
 const base=()=>(LS.base||location.origin).replace(/\/$/,'');
-const title=()=>LS.title||'My details';
+const title=()=>LS.title||SCH.name||'My details';
 function draw(code,size){
   const q=qrcode(0,'M');q.addData(`${base()}/r/${encodeURIComponent(cfg.projectId)}/${encodeURIComponent(code)}`);q.make();
   const n=q.getModuleCount(),p=Math.round(size*.1),top=Math.round(size*.17),bot=Math.round(size*.13);
@@ -192,13 +220,36 @@ function bak(){
       for(let i=0;i<L.length;i+=400){const b=db.batch();L.slice(i,i+400).forEach(x=>{b.set(db.collection('records').doc(x.code),{code:x.code,fields:x.fields||{},order:x.order||[]});n++});await b.commit();$('#ms').textContent=`Imported ${n} of ${L.length}…`}
       $('#ms').textContent=`Imported ${n} records.`}catch(e){$('#ms').textContent='Import failed. Use a file exported from this app.'}};
 }
+const fit=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
+  i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/png'))};
+  i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u});
 function set(){
-  $('#m').innerHTML=`<h2>Settings</h2><label for=bs>Web address for new codes</label><input id=bs value="${esc(base())}">
+  const S=SCH||{};LOGO=S.logo||'';
+  $('#m').innerHTML=`<h2>School profile</h2><p class=msg>Shown to parents when they scan a code. Saved in your own Firebase.</p>
+  <label for=sn>School name</label><input id=sn value="${esc(S.name||'')}">
+  <label for=sp>School phone number</label><input id=sp type=tel inputmode=tel value="${esc(S.phone||'')}" placeholder="+91 98765 43210">
+  <label for=sa>School address (shown in footer, optional)</label><input id=sa value="${esc(S.address||'')}">
+  <label for=sm>Google Maps link of the school</label><input id=sm type=url value="${esc(S.maps||'')}" placeholder="https://maps.app.goo.gl/...">
+  <label for=sl>School logo</label><div class=lg><img id=lp class=logo alt="School logo" ${LOGO?`src="${esc(LOGO)}"`:'hidden'}><input type=file id=sl accept="image/*"><button class=alt id=lx>Remove logo</button></div>
+  <p id=sy class=msg></p><button id=ss>Save school profile</button>
+  <h2>App settings</h2><label for=bs>Web address for new codes</label><input id=bs value="${esc(base())}">
   <p class=msg>Codes you already printed keep their old address. Change this only after connecting a new domain.</p>
-  <label for=tt>Label above each QR code</label><input id=tt value="${esc(title())}">
-  <p><button id=sv>Save settings</button></p><p class=msg>Firebase project: ${esc(cfg.projectId)}</p>
+  <label for=tt>Label above each QR code (empty = school name)</label><input id=tt value="${esc(LS.title||'')}" placeholder="${esc(title())}">
+  <p><button id=sv>Save app settings</button></p><p class=msg>Firebase project: ${esc(cfg.projectId)}</p>
   <button class=alt id=lo>Log out</button> <button class=alt id=rs>Change Firebase</button>`;
-  $('#sv').onclick=()=>{LS.base=$('#bs').value.trim();LS.title=$('#tt').value.trim()||'My details';home('set')};
+  $('#sl').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{LOGO=await fit(f);$('#lp').src=LOGO;$('#lp').hidden=false;$('#sy').textContent='Logo ready. Press Save school profile.'}
+    catch(x){$('#sy').innerHTML='<span class=err>Could not read this image. Try a PNG or JPG.</span>'}};
+  $('#lx').onclick=()=>{LOGO='';$('#lp').hidden=true;$('#lp').removeAttribute('src');$('#sl').value='';$('#sy').textContent='Logo removed. Press Save school profile.'};
+  $('#ss').onclick=async()=>{
+    const mp=$('#sm').value.trim();
+    if(mp&&!/^https?:\/\//i.test(mp)){$('#sy').innerHTML='<span class=err>The Google Maps link must start with https://</span>';return}
+    if(LOGO.length>900000){$('#sy').innerHTML='<span class=err>This logo is too large. Use a simpler image.</span>';return}
+    const o={name:$('#sn').value.trim(),phone:$('#sp').value.trim(),address:$('#sa').value.trim(),maps:mp,logo:LOGO};
+    try{await db.collection('settings').doc('school').set({...o,updated:firebase.firestore.FieldValue.serverTimestamp()});SCH=o;$('#sy').textContent='Saved. Parents will see this on the scan page.'}
+    catch(e){$('#sy').innerHTML='<span class=err>Could not save. Add the settings rule to Firestore rules, publish, and log in again.</span>'}
+  };
+  $('#sv').onclick=()=>{LS.base=$('#bs').value.trim();const t=$('#tt').value.trim();if(t)LS.title=t;else delete LS.title;home('set')};
   $('#lo').onclick=()=>auth.signOut();
   $('#rs').onclick=()=>{delete LS.cfg;location.reload()};
 }
@@ -206,7 +257,7 @@ function admin(){
   try{cfg=JSON.parse(LS.cfg||'')}catch(e){}
   if(!cfg)return setup();
   firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
-  auth.onAuthStateChanged(u=>u?home():login());
+  auth.onAuthStateChanged(async u=>{if(!u)return login();try{const d=await db.collection('settings').doc('school').get();SCH=d.exists?d.data():{}}catch(e){SCH={}}home()});
 }
 const m=location.pathname.match(/^\/r\/([^/]+)\/([^/]+)\/?$/);
 if(m)scan(decodeURIComponent(m[1]),decodeURIComponent(m[2]));else admin();
