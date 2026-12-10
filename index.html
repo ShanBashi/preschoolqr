@@ -24,6 +24,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .row b{font-weight:600}.msg{color:var(--mute);margin:.6em 0}.err{color:var(--err)}
 .card{max-width:480px;margin:8vh auto;padding:24px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .sm{color:var(--mute);margin:0}.hit{display:block;width:100%;text-align:left;margin:4px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chips button{padding:8px 12px}
+.dv{font-size:1rem;margin:1em 0 .2em;color:var(--mute)}
 </style></head><body><main id="app"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -122,10 +125,33 @@ function gen(){
   };
 }
 function find(){
-  $('#m').innerHTML=`<h2>Search by roll number</h2><label for=q>Roll number, for example N_A-001</label>
-  <div class=grid style="grid-template-columns:1fr auto"><input id=q autocapitalize=characters><button id=go>Search</button></div><div id=r></div>`;
-  $('#q').onkeydown=e=>{if(e.key=='Enter')$('#go').click()};
-  $('#go').onclick=()=>look($('#q').value.trim().toUpperCase().replace(/\s+/g,''));
+  $('#m').innerHTML=`<h2>Search by roll number</h2>
+  <div class=grid3>
+  <div><label for=fc>Class</label><select id=fc>${Object.keys(CLS).map(c=>`<option>${c}`).join('')}</select></div>
+  <div><label for=fd>Division</label><select id=fd>${DIVS.map(d=>`<option>${d}`).join('')}</select></div>
+  <div><label for=fn>Number</label><input id=fn type=number min=1 inputmode=numeric placeholder="e.g. 1"></div></div>
+  <p><button id=go>Search</button></p><div id=r></div>
+  <h2>Entered list</h2><label for=lc>Choose a class to see its list</label>
+  <select id=lc><option value="">Select class</option>${Object.keys(CLS).map(c=>`<option>${c}`).join('')}</select><div id=ls></div>`;
+  $('#fn').onkeydown=e=>{if(e.key=='Enter')$('#go').click()};
+  $('#go').onclick=()=>{
+    const n=parseInt($('#fn').value,10);
+    if(!(n>=1)){$('#r').innerHTML='<p class=err>Type a roll number of 1 or more.</p>';return}
+    look(mk($('#fc').value,$('#fd').value,n));
+  };
+  $('#lc').onchange=()=>list($('#lc').value);
+}
+async function list(cl){
+  const o=$('#ls');if(!cl){o.innerHTML='';return}
+  o.innerHTML='<p class=msg>Loading…</p>';
+  const pre=CLS[cl]+'_';
+  try{
+    const s=await db.collection('records').orderBy(firebase.firestore.FieldPath.documentId()).startAt(pre).endAt(pre+'\uf8ff').get();
+    if(s.empty){o.innerHTML=`<p class=msg>No details entered for ${esc(cl)} yet.</p>`;return}
+    const g={};s.docs.forEach(x=>{const d=x.id.charAt(2);(g[d]=g[d]||[]).push(x.id)});
+    o.innerHTML=`<p class=msg>${s.size} entered in ${esc(cl)}</p>`+Object.keys(g).sort().map(d=>`<h3 class=dv>Division ${esc(d)} (${g[d].length})</h3><div class=chips>${g[d].map(c=>`<button class=alt data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`).join('');
+    o.querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{await look(b.dataset.c);$('#r').scrollIntoView({behavior:'smooth'})});
+  }catch(e){o.innerHTML='<p class=err>Could not load the list. Check that you are logged in and the Firestore rules are published.</p>'}
 }
 async function look(q){
   if(!q)return;const r=$('#r');r.innerHTML='<p class=msg>Searching…</p>';
